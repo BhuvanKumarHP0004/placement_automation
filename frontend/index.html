@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlaceMe — AI-Powered Voice Mock Interview System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- App Container -->
+  <div class="app-layout">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>PlaceMe</h1>
+          <span class="badge">AI Voice Interviewer</span>
+        </div>
+      </div>
+
+      <!-- Navigation Stepper -->
+      <nav class="stepper" aria-label="Interview Progress">
+        <div class="step-item active" id="step-nav-input">
+          <span class="step-num">1</span>
+          <span class="step-label">Profile & Resume</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" id="step-nav-interview">
+          <span class="step-num">2</span>
+          <span class="step-label">Live Interview</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" id="step-nav-report">
+          <span class="step-num">3</span>
+          <span class="step-label">Score Report</span>
+        </div>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btn-config-toggle" class="btn-ghost btn-sm" title="Server Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          Endpoints
+        </button>
+      </div>
+    </header>
+
+    <!-- Settings Drawer (Hidden by default) -->
+    <div id="settings-panel" class="settings-drawer hidden">
+      <div class="settings-content">
+        <h3>Backend Webhook Settings</h3>
+        <p class="text-muted">Choose your connection mode or modify endpoints:</p>
+        <div class="preset-buttons" style="display: flex; gap: 8px; margin-bottom: 14px;">
+          <button type="button" id="btn-preset-local" class="btn-secondary btn-sm" style="flex:1; cursor: pointer;">⚡ Local (localhost:5678)</button>
+          <button type="button" id="btn-preset-public" class="btn-secondary btn-sm" style="flex:1; cursor: pointer;">🌐 Public Ngrok</button>
+        </div>
+        <div class="form-group">
+          <label for="cfg-prepare">Prepare Endpoint</label>
+          <input type="text" id="cfg-prepare" class="input-text">
+        </div>
+        <div class="form-group">
+          <label for="cfg-turn">Turn Endpoint</label>
+          <input type="text" id="cfg-turn" class="input-text">
+        </div>
+        <div class="form-group">
+          <label for="cfg-evaluate">Evaluate Endpoint</label>
+          <input type="text" id="cfg-evaluate" class="input-text">
+        </div>
+        <div class="settings-actions">
+          <button id="btn-save-cfg" class="btn-primary btn-sm">Save URLs</button>
+          <button id="btn-reset-cfg" class="btn-secondary btn-sm">Reset Defaults</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="app-main">
+
+      <!-- STAGE 0: INPUT & PREPARATION -->
+      <section id="view-input" class="view-panel active">
+        <div class="hero-banner">
+          <h2>Crack your dream placement with AI voice practice</h2>
+          <p>PlaceMe extracts your real projects, skills, and target role to conduct a realistic, follow-up-driven technical mock interview.</p>
+        </div>
+
+        <div class="card card-input">
+          <div class="card-header-bar">
+            <h3>Candidate Setup</h3>
+            <button id="btn-demo-mode" class="btn-demo" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+              </svg>
+              Auto-Fill Demo Mode
+            </button>
+          </div>
+
+          <form id="form-setup">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="input-name">Candidate Full Name <span class="req">*</span></label>
+                <input type="text" id="input-name" class="input-text" placeholder="e.g. Alex Rivera" required>
+              </div>
+
+              <div class="form-group">
+                <label for="input-role">Target Job Role <span class="req">*</span></label>
+                <input type="text" id="input-role" class="input-text" placeholder="e.g. AI Engineer Intern, SDE-1" required>
+              </div>
+            </div>
+
+            <!-- Resume Options: File or Text -->
+            <div class="form-group">
+              <div class="label-row">
+                <label>Candidate Resume <span class="req">*</span></label>
+                <div class="tab-pill-group">
+                  <button type="button" class="tab-pill active" id="tab-btn-file">PDF Upload</button>
+                  <button type="button" class="tab-pill" id="tab-btn-text">Paste Text</button>
+                </div>
+              </div>
+
+              <!-- PDF Upload Area -->
+              <div id="panel-file-upload" class="upload-dropzone">
+                <input type="file" id="input-resume-file" accept=".pdf" class="file-input-hidden">
+                <div class="dropzone-body" id="dropzone-click-area">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                    <line x1="9" y1="15" x2="15" y2="15"></line>
+                  </svg>
+                  <p class="dropzone-title">Click or drag & drop candidate resume PDF</p>
+                  <p class="dropzone-sub text-muted">Supports standard text PDF files</p>
+                  <div id="file-selected-name" class="file-tag hidden"></div>
+                </div>
+              </div>
+
+              <!-- Plain Text Area (for Demo mode & quick text paste) -->
+              <div id="panel-text-paste" class="text-paste-area hidden">
+                <textarea id="input-resume-text" class="input-textarea" rows="6" placeholder="Paste resume plain text (projects, technologies, education, experience)..."></textarea>
+              </div>
+            </div>
+
+            <!-- Audio Settings Note -->
+            <div class="audio-notice">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span>PlaceMe uses your browser's microphone (Web Speech API) and speaker for realistic hands-free voice practice. Keyboard typing is always available as fallback.</span>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="setup-error" class="error-banner hidden"></div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-start-interview" class="btn-primary btn-lg">
+                <span class="btn-text">Generate Plan & Start Interview</span>
+                <span class="spinner hidden"></span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- STAGE 2: LIVE VOICE INTERVIEW ROOM -->
+      <section id="view-interview" class="view-panel hidden">
+        <!-- Room Top Bar -->
+        <div class="room-header">
+          <div class="room-profile">
+            <span class="candidate-tag" id="disp-candidate-name">Candidate</span>
+            <span class="role-tag" id="disp-candidate-role">Target Role</span>
+            <span class="session-tag" id="disp-session-id">Session ID</span>
+          </div>
+
+          <div class="room-progress-meta">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" id="progress-bar" style="width: 15%;"></div>
+            </div>
+            <span id="disp-turn-counter" class="turn-label">Turn 1</span>
+            <button id="btn-finish-early" class="btn-ghost btn-xs text-danger" title="Conclude interview and see assessment">End & Evaluate</button>
+          </div>
+        </div>
+
+        <div class="interview-layout">
+          <!-- Left: AI Interviewer Interactive Persona -->
+          <div class="interviewer-stage">
+            <div class="avatar-ring-container">
+              <div class="avatar-ring" id="avatar-visualizer">
+                <div class="avatar-circle">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+                    <circle cx="9" cy="10" r="1.5"></circle>
+                    <circle cx="15" cy="10" r="1.5"></circle>
+                    <path d="M8 15h8"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Voice Status Indicator Pill -->
+            <div class="status-pill status-idle" id="interviewer-status">
+              <span class="status-dot"></span>
+              <span class="status-text" id="status-text">Ready</span>
+            </div>
+
+            <!-- Active Spoken Question Box -->
+            <div class="current-speech-box">
+              <div class="speech-box-header">
+                <span class="speaker-title">PlaceMe AI Interviewer</span>
+                <button id="btn-replay-tts" class="btn-ghost btn-xs" title="Repeat Question Audio">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  Replay Audio
+                </button>
+              </div>
+              <p id="current-question-text" class="question-dialogue">Preparing question...</p>
+            </div>
+
+            <!-- Candidate Voice Controls -->
+            <div class="voice-controls-bar">
+              <button id="btn-mic-toggle" class="btn-mic mic-off" type="button" aria-label="Toggle Microphone">
+                <div class="mic-icon-wrap">
+                  <svg class="icon-mic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" x2="12" y1="19" y2="22"/>
+                  </svg>
+                </div>
+                <span id="mic-label" class="mic-label">Click to Speak</span>
+              </button>
+            </div>
+
+            <!-- Text Fallback Form -->
+            <form id="form-turn-text" class="text-fallback-form">
+              <div class="fallback-input-row">
+                <input type="text" id="input-turn-text" class="input-text" placeholder="Or type your technical answer here and press Enter..." autocomplete="off">
+                <button type="submit" id="btn-send-answer" class="btn-primary">
+                  <span>Send</span>
+                  <span class="spinner hidden"></span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right: Live Conversation Transcript -->
+          <div class="transcript-pane">
+            <div class="transcript-header">
+              <h4>Interview Transcript</h4>
+              <span class="text-muted" id="transcript-count">0 turns</span>
+            </div>
+            <div id="transcript-feed" class="transcript-feed">
+              <!-- Dynamically populated speech bubbles -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 4: MOCK INTERVIEW ASSESSMENT REPORT -->
+      <section id="view-report" class="view-panel hidden">
+        <div class="report-container printable-report" id="printable-report">
+          <!-- Executive Header -->
+          <div class="report-header-card">
+            <div class="report-meta">
+              <h2 class="report-title">Mock Interview Report</h2>
+              <div class="report-submeta">
+                <p><strong>Candidate:</strong> <span id="rep-candidate-name">Alex Rivera</span></p>
+                <p><strong>Role:</strong> <span id="rep-candidate-role">AI Engineer Intern</span></p>
+                <p><strong>Date:</strong> <span id="rep-date">Nov 14, 2026</span></p>
+              </div>
+            </div>
+
+            <div class="overall-score-card">
+              <span class="score-label">Overall Score</span>
+              <div class="score-display">
+                <span class="score-big" id="rep-overall-score">79</span>
+                <span class="score-max">/ 100</span>
+              </div>
+              <span class="score-badge" id="rep-grade-badge">Strong Potential</span>
+            </div>
+          </div>
+
+          <!-- 100-Point Rubric Breakdown Table -->
+          <div class="report-section">
+            <h3 class="section-title">Assessment Breakdown</h3>
+            <div class="table-responsive">
+              <table class="rubric-table">
+                <thead>
+                  <tr>
+                    <th>Assessment Area</th>
+                    <th style="width: 140px; text-align: center;">Score / Max</th>
+                    <th>Evaluator Justification</th>
+                  </tr>
+                </thead>
+                <tbody id="rubric-table-body">
+                  <!-- Populated via JS -->
+                </tbody>
+                <tfoot>
+                  <tr class="total-row">
+                    <td><strong>Total</strong></td>
+                    <td style="text-align: center;"><strong id="rep-table-total">79 / 100</strong></td>
+                    <td><em>Strict arithmetic total across 5 weighted assessment pillars</em></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Supporting Evidence (Direct Quotes Grounding) -->
+          <div class="report-section">
+            <h3 class="section-title">Supporting Evidence (Direct Candidate Quotes)</h3>
+            <p class="section-sub text-muted">Excerpts grounded directly in the student's conversation answers:</p>
+            <div id="supporting-evidence-grid" class="evidence-grid">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Areas for Improvement -->
+          <div class="report-section">
+            <h3 class="section-title">Areas for Improvement</h3>
+            <p class="section-sub text-muted">Specific, actionable recommendations to refine your technical placement performance:</p>
+            <ul id="improvements-list" class="improvements-list">
+              <!-- Populated via JS -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- Report Bottom Actions (Excluded during print) -->
+        <div class="report-actions-bar no-print">
+          <button id="btn-download-pdf" class="btn-primary btn-lg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download as PDF
+          </button>
+          <button id="btn-new-interview" class="btn-secondary btn-lg">
+            Start New Interview
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

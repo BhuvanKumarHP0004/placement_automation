@@ -1,0 +1,46 @@
+{
+  "id": "SSD4Vw6Nd1LNFabe",
+  "name": "PlaceMe - Errors",
+  "active": true,
+  "nodes": [
+    {
+      "id": "545abbc9-23bc-480a-b10c-35b14f33cb5d",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f1f728c2-fcd4-4021-81e7-718f219863d8",
+      "name": "Log Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const errorData = $input.all();\nconsole.error(\"PlaceMe Workflow Error Triggered:\", JSON.stringify(errorData));\nreturn errorData.map(item => ({\n  json: {\n    logged_at: new Date().toISOString(),\n    error_summary: item.json?.execution?.error?.message || \"Unknown error occurred in PlaceMe workflow\",\n    execution_id: item.json?.execution?.id,\n    workflow_name: item.json?.workflow?.name,\n    raw_error: item.json\n  }\n}));"
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

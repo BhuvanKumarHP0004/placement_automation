@@ -1,0 +1,673 @@
+{
+  "id": "SzPYEMhVOsOfAi4E",
+  "name": "PlaceMe - Prepare",
+  "active": true,
+  "isArchived": false,
+  "versionId": "8606ba46-2d58-4be2-9682-e30f9c5ff62e",
+  "activeVersionId": "8606ba46-2d58-4be2-9682-e30f9c5ff62e",
+  "triggerCount": 1,
+  "nodeCount": 15,
+  "createdAt": "2026-11-14T05:22:37.618Z",
+  "updatedAt": "2026-11-14T05:33:19.730Z",
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "errorWorkflow": "SSD4Vw6Nd1LNFabe"
+  },
+  "tags": [],
+  "parentFolderId": null,
+  "description": "Stage 1: Ingests resume + role, generates personalized questions across 4 areas, saves session, returns first question",
+  "scopes": [
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Webhook: Prepare": {
+      "main": [
+        [
+          {
+            "node": "Check Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Input": {
+      "main": [
+        [
+          {
+            "node": "Has PDF Binary?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has PDF Binary?": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Text Resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Merge PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond PDF Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Is Resume Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Resume Valid?": {
+      "main": [
+        [
+          {
+            "node": "Generate Question Plan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Empty Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Question Plan": {
+      "main": [
+        [
+          {
+            "node": "Prepare Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Generate Question Plan",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Session": {
+      "main": [
+        [
+          {
+            "node": "Save Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Session": {
+      "main": [
+        [
+          {
+            "node": "Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Text Resume": {
+      "main": [
+        [
+          {
+            "node": "Is Resume Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Question Plan",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "657741ef-aff0-44cd-b460-5e921583e409",
+      "name": "Webhook: Prepare",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        256
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "placeme/prepare",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*",
+          "binaryData": true,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "webhookId": "5ec9e8e4-9b53-47ba-a673-ac84ffe8e4c9"
+    },
+    {
+      "id": "35aac4f3-e9a0-413b-95c4-09ace0704f46",
+      "name": "Check Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        256
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst item = $input.first();\nconst body = item.json?.body || item.json || {};\nconst binary = item.binary || {};\n\nlet candidate = (body.candidate || body.name || body.student_name || 'Candidate').toString().trim();\nlet role = (body.role || body.target_role || 'AI Engineer Intern').toString().trim();\nlet resumeText = (body.resume_text || body.resume || '').toString().trim();\n\nconst hasBinary = binary && Object.keys(binary).length > 0;\n\nreturn [{\n  json: {\n    candidate_name: candidate,\n    target_role: role,\n    resume_text: resumeText,\n    has_binary: hasBinary,\n    binary_field: hasBinary ? Object.keys(binary)[0] : null\n  },\n  binary: item.binary\n}];\n"
+      }
+    },
+    {
+      "id": "bd35168b-a767-4f18-8d94-7c86b6df4d70",
+      "name": "Has PDF Binary?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        256
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.has_binary ? \"yes\" : \"no\" }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "yes"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "c1569f74-7368-4f5b-85e6-328cb3c7450d",
+      "name": "Extract PDF Text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        160
+      ],
+      "parameters": {
+        "operation": "pdf",
+        "options": {
+          "joinPages": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "63be0ff0-4f17-43e9-971f-ed5035f49042",
+      "name": "Merge PDF Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        64
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst prev = $('Check Input').item.json;\nconst extractedText = ($input.first().json?.text || '').toString().trim();\n\nreturn [{\n  json: {\n    candidate_name: prev.candidate_name,\n    target_role: prev.target_role,\n    resume_text: extractedText\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "dec6b09d-c2de-4796-82b8-6186073230d8",
+      "name": "Is Resume Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        256
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.resume_text.length >= 20 ? \"valid\" : \"invalid\" }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "valid"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "16234926-89cb-4dae-887f-01574e3c0c0b",
+      "name": "Generate Question Plan",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1344,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert technical interviewer for the position of {{ $json.target_role }}.\nAnalyze the following candidate resume and target role.\n\nCandidate: {{ $json.candidate_name }}\nTarget Role: {{ $json.target_role }}\nResume Content:\n{{ $json.resume_text }}\n\nCRITICAL INSTRUCTIONS:\n1. Extract candidate_summary, real projects, skills, and role_requirements directly from their resume.\n2. Formulate 5 to 7 high-impact, personalized interview questions strictly grounded in their specific projects, skills, and experiences.\n3. Every project question MUST reference a concrete project, model, dataset, or tool from their actual resume. Never use generic filler questions.\n4. Distribute questions across the 4 pillars:\n   - projects (1-2 questions testing methodology, metrics, and architecture)\n   - technical (2 questions testing fundamental algorithms, concepts, and trade-offs)\n   - role (1-2 questions testing practical challenges relevant to {{ $json.target_role }})\n   - behavioral (1 question using STAR format on teamwork, ownership, or conflict resolution)\n5. Return clean structured JSON complying with the required schema.",
+        "hasOutputParser": true
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "0f383ca2-7114-4656-a29e-9daa4bef1904",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1488,
+        224
+      ],
+      "parameters": {
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\"candidate_summary\":\"Comprehensive summary of candidate profile, education, and domain strengths\",\"projects\":[\"Project 1 name and core architecture\",\"Project 2 name and core architecture\"],\"skills\":[\"Python\",\"PyTorch\",\"FastAPI\",\"Docker\"],\"role_requirements\":[\"Machine Learning\",\"API Development\",\"System Scalability\"],\"question_plan\":{\"projects\":[\"How did you evaluate your Python helpdesk chatbot, and what specific accuracy metrics or test cases did you use?\",\"What specific challenges did you face when implementing the retrieval pipeline in your project?\"],\"technical\":[\"How do you handle overfitting and loss convergence during model training?\",\"How do you design database schema and indexing for high concurrency read/write traffic?\"],\"role\":[\"For an AI Engineer Intern role, how would you monitor model drift and latency degradation in production?\"],\"behavioral\":[\"Describe a time you encountered a significant technical roadblock or disagreement in a team project, and how you resolved it.\"]}}"
+      }
+    },
+    {
+      "id": "73917738-f10b-49fc-b71b-03df15f48f17",
+      "name": "Prepare Session",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        112
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst raw = $input.first().json;\nconst parsed = raw.output || raw;\nconst validated = $('Is Resume Valid?').item.json;\n\nconst candidate = validated.candidate_name || 'Candidate';\nconst role = validated.target_role || 'AI Engineer Intern';\n\n// Build questions list\nconst plan = parsed.question_plan || {};\nconst questions = [];\n\n(plan.projects || []).forEach(q => questions.push({ category: 'projects', question: q }));\n(plan.technical || []).forEach(q => questions.push({ category: 'technical', question: q }));\n(plan.role || []).forEach(q => questions.push({ category: 'role', question: q }));\n(plan.behavioral || []).forEach(q => questions.push({ category: 'behavioral', question: q }));\n\nif (questions.length === 0) {\n  questions.push({\n    category: 'projects',\n    question: 'Could you walk me through the architecture and evaluation methodology of your primary project?'\n  });\n  questions.push({\n    category: 'technical',\n    question: 'What technical trade-offs and performance optimizations did you implement?'\n  });\n  questions.push({\n    category: 'role',\n    question: 'How do you approach reliability and edge cases in a production environment for this role?'\n  });\n  questions.push({\n    category: 'behavioral',\n    question: 'Can you describe a challenging technical roadblock you resolved during development?'\n  });\n}\n\n// Generate unique session ID\nconst roleCode = (role || 'AI').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() || 'AI';\nconst randNum = Math.floor(1000 + Math.random() * 9000);\nconst randAlpha = Math.random().toString(36).substring(2, 6).toUpperCase();\nconst sessionId = 'PLC-' + roleCode + '-' + randNum + '-' + randAlpha;\n\nconst firstQuestion = questions[0].question;\n\nconst profile = {\n  candidate_summary: parsed.candidate_summary || 'Candidate applying for ' + role,\n  projects: parsed.projects || [],\n  skills: parsed.skills || [],\n  role_requirements: parsed.role_requirements || []\n};\n\nreturn [{\n  json: {\n    session_id: sessionId,\n    candidate_name: candidate,\n    target_role: role,\n    profile_json: JSON.stringify(profile),\n    question_plan_json: JSON.stringify(questions),\n    transcript_json: JSON.stringify([]),\n    turn_count: 0,\n    follow_up_count: 0,\n    current_question_index: 0,\n    status: 'in_progress',\n    total_questions: questions.length,\n    first_question: firstQuestion\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "a8651279-73ed-4f21-b82a-48438a11d46e",
+      "name": "Save Session",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        112
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zXr5T66VIZluW6nu"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "session_id": "={{ $json.session_id }}",
+            "candidate_name": "={{ $json.candidate_name }}",
+            "target_role": "={{ $json.target_role }}",
+            "profile_json": "={{ $json.profile_json }}",
+            "question_plan_json": "={{ $json.question_plan_json }}",
+            "transcript_json": "={{ $json.transcript_json }}",
+            "turn_count": "={{ $json.turn_count }}",
+            "follow_up_count": "={{ $json.follow_up_count }}",
+            "current_question_index": "={{ $json.current_question_index }}",
+            "status": "={{ $json.status }}",
+            "report_json": ""
+          },
+          "schema": [
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "candidate_name",
+              "displayName": "candidate_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "target_role",
+              "displayName": "target_role",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "profile_json",
+              "displayName": "profile_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "question_plan_json",
+              "displayName": "question_plan_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transcript_json",
+              "displayName": "transcript_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "turn_count",
+              "displayName": "turn_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "follow_up_count",
+              "displayName": "follow_up_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_question_index",
+              "displayName": "current_question_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "report_json",
+              "displayName": "report_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5ca214ed-1bc0-4565-b87c-e528fe271353",
+      "name": "Respond Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2144,
+        112
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: \"success\", session_id: $(\"Prepare Session\").item.json.session_id, candidate: $(\"Prepare Session\").item.json.candidate_name, role: $(\"Prepare Session\").item.json.target_role, total_questions: $(\"Prepare Session\").item.json.total_questions, first_question: $(\"Prepare Session\").item.json.first_question, next_message: $(\"Prepare Session\").item.json.first_question } }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "d807de62-1440-4990-b635-dfb7f7b52409",
+      "name": "Respond Empty Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1408,
+        400
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "status": "error",
+          "error": "Resume text is empty or too short. Please provide a substantive resume (PDF or text) to conduct a personalized interview."
+        },
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "467ec1f7-7203-40b5-9db0-870276a7be48",
+      "name": "Respond PDF Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        256
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "status": "error",
+          "error": "Unable to extract text from the uploaded PDF. Please ensure it is a valid, readable PDF."
+        },
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "5ccb6d6b-9c5b-4d55-99e9-9fba90051304",
+      "name": "Format Text Resume",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        448
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst item = $input.first().json;\nreturn [{\n  json: {\n    candidate_name: item.candidate_name,\n    target_role: item.target_role,\n    resume_text: item.resume_text\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "6c07f656-0817-4875-bb18-b5e67d66582c",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        200
+      ],
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4PKbaPN2iw8qFPBd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": {
+    "sameAsDraft": true
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}

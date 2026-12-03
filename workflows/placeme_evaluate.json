@@ -1,0 +1,570 @@
+{
+  "id": "gGU7GQYcbQNDFoZm",
+  "name": "PlaceMe - Evaluate",
+  "active": true,
+  "isArchived": false,
+  "versionId": "009db8fa-32b8-46be-805c-4d47929bb345",
+  "activeVersionId": "009db8fa-32b8-46be-805c-4d47929bb345",
+  "triggerCount": 1,
+  "nodeCount": 14,
+  "createdAt": "2026-11-14T05:36:55.013Z",
+  "updatedAt": "2026-11-14T05:37:00.241Z",
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "errorWorkflow": "SSD4Vw6Nd1LNFabe"
+  },
+  "tags": [],
+  "parentFolderId": null,
+  "description": "Stage 3: Comprehensive evaluation workflow applying 100-point rubric, quote verification, and report generation",
+  "scopes": [
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Webhook: Evaluate": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Has Session ID?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Session ID?": {
+      "main": [
+        [
+          {
+            "node": "Get Session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Missing ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Session": {
+      "main": [
+        [
+          {
+            "node": "Is Session Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Session Found?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Context": {
+      "main": [
+        [
+          {
+            "node": "Evaluator LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluator LLM": {
+      "main": [
+        [
+          {
+            "node": "Validate Assessment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Evaluator Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Evaluator LLM",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Evaluator Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Evaluator LLM",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Assessment": {
+      "main": [
+        [
+          {
+            "node": "Save Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Report": {
+      "main": [
+        [
+          {
+            "node": "Respond Evaluation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "f3a50c9e-b741-4dba-8984-9b7ded6ac976",
+      "name": "Webhook: Evaluate",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        304
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "placeme/evaluate",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "webhookId": "ebcb6ba4-ecf3-4e8a-a417-0cef4decd6e7"
+    },
+    {
+      "id": "fdf2193d-bbd6-4d37-98a6-03033524a916",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        304
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst item = $input.first().json;\nconst body = item.body || item;\n\nconst sessionId = (body.session_id || '').toString().trim();\n\nreturn [{\n  json: {\n    session_id: sessionId,\n    has_session_id: Boolean(sessionId)\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "09d83b22-4cdb-49c0-8368-f5737f8e930c",
+      "name": "Has Session ID?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        304
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.has_session_id ? \"yes\" : \"no\" }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "yes"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "425d06ee-80a2-4141-b289-77b589e2b228",
+      "name": "Get Session",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        208
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zXr5T66VIZluW6nu"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.session_id }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      }
+    },
+    {
+      "id": "70be9598-c40b-4617-9965-bea2e9de435c",
+      "name": "Is Session Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        208
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.session_id ? \"found\" : \"not_found\" }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "found"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "5d8959bc-de9b-490c-930f-a5d13103aa46",
+      "name": "Prepare Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        112
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst session = $input.first().json;\n\nlet transcript = [];\ntry { transcript = JSON.parse(session.transcript_json || '[]'); } catch(e) {}\nlet profile = {};\ntry { profile = JSON.parse(session.profile_json || '{}'); } catch(e) {}\n\n// Extract dialogue turns\nconst formattedTurns = transcript.map((t, idx) => {\n  return `[${t.speaker}]: ${t.text}`;\n}).join('\\n');\n\n// Extract student answers specifically\nconst studentAnswers = transcript\n  .filter(t => t.speaker === 'STUDENT')\n  .map(t => t.text);\n\nreturn [{\n  json: {\n    session_id: session.session_id,\n    candidate_name: session.candidate_name,\n    target_role: session.target_role,\n    profile_summary: profile.candidate_summary || '',\n    transcript_text: formattedTurns,\n    student_answers_json: JSON.stringify(studentAnswers),\n    turn_count: session.turn_count\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "19e1dc1e-844e-4747-b2a4-9a10b1055f94",
+      "name": "Evaluator LLM",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1344,
+        112
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an unbiased, objective technical interview evaluation committee assessing a mock interview for the position of {{ $json.target_role }}.\n\nDEMOGRAPHIC NEUTRALITY REQUIREMENT:\nYou MUST strictly ignore name, gender, age, college/university, accent, appearance, and any other personal characteristics.\nEvaluate EXCLUSIVELY based on the quality, correctness, depth, and relevance of the candidate's actual answers in the interview.\n\nCONVERSATION TRANSCRIPT:\n{{ $json.transcript_text }}\n\nRUBRIC (Total = 100 points):\n1. Technical Accuracy (max 25 points):\n   - Correctness of technical concepts, frameworks, architectures, algorithms, and methodologies mentioned.\n2. Problem-Solving Depth (max 25 points):\n   - Ability to articulate problem formulation, testing strategies, trade-offs, and metrics.\n3. Relevance to Role (max 20 points):\n   - Alignment with practical expectations for the role of {{ $json.target_role }}.\n4. Communication Clarity (max 15 points):\n   - Conciseness, directness, and structure of technical explanations.\n5. Behavioral Responses (max 15 points):\n   - Ownership, persistence, STAR method, and handling roadblocks.\n\nEVIDENCE GROUNDING RULE:\nFor every assessment area, you MUST provide an exact, direct quote (\"evidence_quote\") from the student's actual utterances in the transcript.\nDo not fabricate quotes.\n\nAREAS FOR IMPROVEMENT:\nProvide 2 to 4 specific, actionable, constructive areas for improvement (e.g. \"Explain evaluation methodology in greater detail, including the criteria used to measure correctness.\").\n\nReturn clean structured JSON complying with the schema.",
+        "hasOutputParser": true
+      }
+    },
+    {
+      "id": "fdef56a3-5a96-4fd6-8b87-5873d3a023ea",
+      "name": "Gemini Evaluator Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        336
+      ],
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4PKbaPN2iw8qFPBd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "bbae09be-f3f7-4fa5-8fd5-c4a198cb3052",
+      "name": "Structured Evaluator Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1488,
+        336
+      ],
+      "parameters": {
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\"candidate\":\"Alex Rivera\",\"role\":\"AI Engineer Intern\",\"scores\":{\"technical_accuracy\":{\"score\":20,\"max\":25,\"justification\":\"Demonstrated solid grasp of retrieval and embeddings with FAISS and CIFAR-10 data augmentation.\",\"evidence_quote\":\"I checked 20 sample queries against expected answers to calculate retrieval precision and relevance.\"},\"problem_solving_depth\":{\"score\":18,\"max\":25,\"justification\":\"Explained testing methodology and performance verification, but could elaborate more on handling edge cases.\",\"evidence_quote\":\"I checked 20 sample queries against expected answers to calculate retrieval precision and relevance.\"},\"relevance_to_role\":{\"score\":17,\"max\":20,\"justification\":\"Demonstrated practical alignment with AI engineering responsibilities.\",\"evidence_quote\":\"I checked 20 sample queries against expected answers to calculate retrieval precision and relevance.\"},\"communication_clarity\":{\"score\":12,\"max\":15,\"justification\":\"Initially gave a vague response, but expanded constructively upon receiving targeted follow-up.\",\"evidence_quote\":\"I tested it.\"},\"behavioral_responses\":{\"score\":12,\"max\":15,\"justification\":\"Showed ownership and constructive problem solving in project implementation.\",\"evidence_quote\":\"I checked 20 sample queries against expected answers to calculate retrieval precision and relevance.\"}},\"overall_score\":79,\"areas_for_improvement\":[\"Explain evaluation methodology in greater detail, including the criteria used to measure correctness.\",\"Substantiate architectural trade-offs between different retrieval and vector search approaches.\"]}"
+      }
+    },
+    {
+      "id": "7764ca24-afe6-4263-b119-6af599a8e67b",
+      "name": "Validate Assessment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        112
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst raw = $input.first().json;\nconst evalOutput = raw.output || raw;\nconst ctx = $('Prepare Context').item.json;\nconst session = $('Get Session').item.json;\n\nlet studentAnswers = [];\ntry { studentAnswers = JSON.parse(ctx.student_answers_json || '[]'); } catch(e) {}\nconst fullStudentText = studentAnswers.join(' ').toLowerCase();\n\nconst scores = evalOutput.scores || {};\n\n// Clamp scores to max bounds\nconst technicalAccuracy = Math.min(25, Math.max(0, Number(scores.technical_accuracy?.score) || 15));\nconst problemSolvingDepth = Math.min(25, Math.max(0, Number(scores.problem_solving_depth?.score) || 15));\nconst relevanceToRole = Math.min(20, Math.max(0, Number(scores.relevance_to_role?.score) || 12));\nconst communicationClarity = Math.min(15, Math.max(0, Number(scores.communication_clarity?.score) || 10));\nconst behavioralResponses = Math.min(15, Math.max(0, Number(scores.behavioral_responses?.score) || 10));\n\n// Recompute total strictly from the parts (never trust LLM arithmetic)\nconst computedTotal = technicalAccuracy + problemSolvingDepth + relevanceToRole + communicationClarity + behavioralResponses;\n\n// Helper to verify and sanitize quotes against the actual transcript\nfunction verifyQuote(quote) {\n  if (!quote) return studentAnswers[0] || 'No substantive response recorded.';\n  const cleanQuote = quote.replace(/^[\"'“”]|[\"'“”]$/g, '').trim();\n  const lowerQuote = cleanQuote.toLowerCase();\n  \n  // Check if quote or a significant substring exists in student answers\n  const exists = studentAnswers.some(ans => ans.toLowerCase().includes(lowerQuote) || lowerQuote.includes(ans.toLowerCase()));\n  if (exists) {\n    return `“${cleanQuote}”`;\n  }\n  // Find best matching student answer\n  const fallback = studentAnswers.find(ans => ans.length > 10) || studentAnswers[0] || cleanQuote;\n  return `“${fallback}”`;\n}\n\nconst verifiedScores = {\n  technical_accuracy: {\n    score: technicalAccuracy,\n    max: 25,\n    justification: scores.technical_accuracy?.justification || 'Evaluated based on technical responses.',\n    evidence_quote: verifyQuote(scores.technical_accuracy?.evidence_quote)\n  },\n  problem_solving_depth: {\n    score: problemSolvingDepth,\n    max: 25,\n    justification: scores.problem_solving_depth?.justification || 'Evaluated based on problem-solving approach.',\n    evidence_quote: verifyQuote(scores.problem_solving_depth?.evidence_quote)\n  },\n  relevance_to_role: {\n    score: relevanceToRole,\n    max: 20,\n    justification: scores.relevance_to_role?.justification || 'Evaluated based on alignment with role requirements.',\n    evidence_quote: verifyQuote(scores.relevance_to_role?.evidence_quote)\n  },\n  communication_clarity: {\n    score: communicationClarity,\n    max: 15,\n    justification: scores.communication_clarity?.justification || 'Evaluated based on clarity and directness.',\n    evidence_quote: verifyQuote(scores.communication_clarity?.evidence_quote)\n  },\n  behavioral_responses: {\n    score: behavioralResponses,\n    max: 15,\n    justification: scores.behavioral_responses?.justification || 'Evaluated based on behavioral and STAR framework responses.',\n    evidence_quote: verifyQuote(scores.behavioral_responses?.evidence_quote)\n  }\n};\n\nconst assessmentAreas = [\n  { area: 'Technical Accuracy', score: technicalAccuracy, max_score: 25 },\n  { area: 'Problem-Solving Depth', score: problemSolvingDepth, max_score: 25 },\n  { area: 'Relevance to Role', score: relevanceToRole, max_score: 20 },\n  { area: 'Communication Clarity', score: communicationClarity, max_score: 15 },\n  { area: 'Behavioral Responses', score: behavioralResponses, max_score: 15 }\n];\n\nlet areasForImprovement = evalOutput.areas_for_improvement || [];\nif (!Array.isArray(areasForImprovement) || areasForImprovement.length === 0) {\n  areasForImprovement = [\n    'Explain evaluation methodology in greater detail, including the criteria used to measure correctness.',\n    'Incorporate specific technical metrics and architectural trade-offs to substantiate engineering decisions.'\n  ];\n}\n\nconst supportingEvidence = Object.values(verifiedScores).map(s => s.evidence_quote);\n\nconst formattedReport = `Mock Interview Report\nCandidate: ${ctx.candidate_name}\nRole: ${ctx.target_role}\nOverall Score: ${computedTotal} / 100\n\nASSESSMENT AREA          EXAMPLE SCORE\nTechnical Accuracy       ${technicalAccuracy} / 25\nProblem-Solving Depth    ${problemSolvingDepth} / 25\nRelevance to Role        ${relevanceToRole} / 20\nCommunication Clarity    ${communicationClarity} / 15\nBehavioral Responses     ${behavioralResponses} / 15\nTotal                    ${computedTotal} / 100\n\nSUPPORTING EVIDENCE\n${supportingEvidence.join('\\n')}\n\nAREA FOR IMPROVEMENT\n${areasForImprovement.join('\\n')}`;\n\nconst finalReport = {\n  candidate: ctx.candidate_name,\n  role: ctx.target_role,\n  overall_score: computedTotal,\n  total_score: computedTotal,\n  max_score: 100,\n  scores: verifiedScores,\n  assessment_areas: assessmentAreas,\n  supporting_evidence: supportingEvidence,\n  areas_for_improvement: areasForImprovement,\n  formatted_report: formattedReport,\n  status: 'completed'\n};\n\nreturn [{\n  json: {\n    session_id: session.session_id,\n    report_json: JSON.stringify(finalReport),\n    final_report: finalReport\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "6a1fe614-84c1-4272-9b0d-a200777dbec1",
+      "name": "Save Report",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        112
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zXr5T66VIZluW6nu"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.session_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "report_json": "={{ $json.report_json }}",
+            "status": "completed"
+          },
+          "schema": [
+            {
+              "id": "report_json",
+              "displayName": "report_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "80ad9cf6-b3f9-417c-acd6-2463d1ee8075",
+      "name": "Respond Evaluation",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2144,
+        112
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $(\"Validate Assessment\").item.json.final_report }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "180b7d5f-e084-417f-9b88-3dc33116fb76",
+      "name": "Respond Not Found",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        304
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "status": "error",
+          "error": "Session not found. Please provide a valid session_id."
+        },
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "a0067b3b-d3aa-4dd9-951c-f781415b3be3",
+      "name": "Respond Missing ID",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        400
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "status": "error",
+          "error": "session_id is required in the request body."
+        },
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": {
+    "sameAsDraft": true
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}

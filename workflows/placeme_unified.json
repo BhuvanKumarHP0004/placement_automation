@@ -1,0 +1,1869 @@
+{
+  "id": "lzOztYgBo1elmEtW",
+  "name": "PlaceMe - Unified Mock Interview Engine",
+  "active": true,
+  "isArchived": false,
+  "versionId": "9c366fd7-5413-44e0-bbb0-98c23797294a",
+  "activeVersionId": "9c366fd7-5413-44e0-bbb0-98c23797294a",
+  "triggerCount": 4,
+  "nodeCount": 47,
+  "createdAt": "2026-11-14T05:55:32.678Z",
+  "updatedAt": "2026-11-14T07:14:48.347Z",
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "errorWorkflow": "SSD4Vw6Nd1LNFabe",
+    "binaryMode": "separate"
+  },
+  "tags": [],
+  "parentFolderId": null,
+  "description": "Unified PlaceMe Engine: Combines Prepare, Interview Turn, and Evaluate into a single unified n8n workflow",
+  "scopes": [
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Webhook: Prepare": {
+      "main": [
+        [
+          {
+            "node": "Check Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Input": {
+      "main": [
+        [
+          {
+            "node": "Has PDF Binary?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has PDF Binary?": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Text Resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Is Resume Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Resume Valid?": {
+      "main": [
+        [
+          {
+            "node": "Generate Question Plan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Empty Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Question Plan": {
+      "main": [
+        [
+          {
+            "node": "Prepare Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Prepare Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Question Plan",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Prepare Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Generate Question Plan",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Session": {
+      "main": [
+        [
+          {
+            "node": "Save Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Session": {
+      "main": [
+        [
+          {
+            "node": "Respond Prepare Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Text Resume": {
+      "main": [
+        [
+          {
+            "node": "Is Resume Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Turn": {
+      "main": [
+        [
+          {
+            "node": "Normalize Turn Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Turn Input": {
+      "main": [
+        [
+          {
+            "node": "Has Turn Session ID?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Turn Session ID?": {
+      "main": [
+        [
+          {
+            "node": "Get Turn Session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Missing Turn ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Turn Session": {
+      "main": [
+        [
+          {
+            "node": "Is Turn Session Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Turn Session Found?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Turn Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Turn Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Turn Context": {
+      "main": [
+        [
+          {
+            "node": "Interviewer LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interviewer LLM": {
+      "main": [
+        [
+          {
+            "node": "Update Turn Session Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Turn Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Interviewer LLM",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Turn Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Interviewer LLM",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Turn Session Data": {
+      "main": [
+        [
+          {
+            "node": "Save Updated Turn Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Updated Turn Session": {
+      "main": [
+        [
+          {
+            "node": "Respond Turn Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Evaluate": {
+      "main": [
+        [
+          {
+            "node": "Normalize Eval Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Eval Input": {
+      "main": [
+        [
+          {
+            "node": "Has Eval Session ID?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Eval Session ID?": {
+      "main": [
+        [
+          {
+            "node": "Get Eval Session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Missing Eval ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Eval Session": {
+      "main": [
+        [
+          {
+            "node": "Is Eval Session Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Eval Session Found?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Eval Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Context": {
+      "main": [
+        [
+          {
+            "node": "Evaluator LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluator LLM": {
+      "main": [
+        [
+          {
+            "node": "Validate Assessment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Evaluator Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Evaluator LLM",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Evaluator Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Evaluator LLM",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Assessment": {
+      "main": [
+        [
+          {
+            "node": "Save Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Report": {
+      "main": [
+        [
+          {
+            "node": "Respond Evaluation Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Merge PDF Text",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond PDF Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: TTS": {
+      "main": [
+        [
+          {
+            "node": "ElevenLabs TTS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ElevenLabs TTS": {
+      "main": [
+        [
+          {
+            "node": "Format TTS Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format TTS Audio": {
+      "main": [
+        [
+          {
+            "node": "Respond TTS Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "placeme/prepare",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "108145c9-72bc-43b3-b0a7-0eec1542b551",
+      "name": "Webhook: Prepare",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        256
+      ],
+      "webhookId": "5aa70e0a-4b5a-4b02-89ab-b27e54fec4e1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst item = $input.first();\nconst body = item.json?.body || item.json || {};\nconst rawBinary = item.binary || {};\n\nlet candidate = (body.candidate || body.name || body.student_name || \"Candidate\").toString().trim();\nlet role = (body.role || body.target_role || \"AI Engineer Intern\").toString().trim();\nlet resumeText = (body.resume_text || body.resume || \"\").toString().trim();\n\nconst binaryKeys = Object.keys(rawBinary);\nconst hasBinary = binaryKeys.length > 0;\n\nconst normalizedBinary = {};\nif (hasBinary) {\n  // Grab the uploaded binary (e.g. \"file\", \"data\", \"attachment\")\n  const fileKey = rawBinary.data ? \"data\" : binaryKeys[0];\n  const binaryPayload = rawBinary[fileKey];\n\n  // Guarantee \"data\" exists because n8n Extract from File hardcodes reading from \"data\"\n  normalizedBinary[\"data\"] = binaryPayload;\n\n  // Also preserve original keys\n  for (const k of binaryKeys) {\n    normalizedBinary[k] = rawBinary[k];\n  }\n}\n\nreturn [{\n  json: {\n    candidate_name: candidate,\n    target_role: role,\n    resume_text: resumeText,\n    has_binary: hasBinary,\n    binary_field: hasBinary ? \"data\" : null\n  },\n  binary: normalizedBinary\n}];\n",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "5281d539-cafc-483b-bafe-2f365334dafa",
+      "name": "Check Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.has_binary ? \"yes\" : \"no\" }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "yes"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ec63cffa-b3c3-4f89-bede-93e82eb77762",
+      "name": "Has PDF Binary?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst prev = $('Check Input').item.json;\nconst extractedText = ($input.first().json?.text || '').toString().trim();\n\nreturn [{\n  json: {\n    candidate_name: prev.candidate_name,\n    target_role: prev.target_role,\n    resume_text: extractedText\n  }\n}];\n"
+      },
+      "id": "5f58efd6-9fb8-4dcc-848d-1c052d9a80d4",
+      "name": "Merge PDF Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.resume_text.length >= 20 ? \"valid\" : \"invalid\" }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "valid",
+              "id": "6038d437-41dc-4f02-a03b-68d3c20ea8ce"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8ffdc40c-9376-4c03-bcaf-a7b392ac8845",
+      "name": "Is Resume Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert technical interviewer for the position of {{ $json.target_role }}.\nAnalyze the following candidate resume and target role.\n\nCandidate: {{ $json.candidate_name }}\nTarget Role: {{ $json.target_role }}\nResume Content:\n{{ $json.resume_text }}\n\nCRITICAL INSTRUCTIONS:\n1. Extract candidate_summary, real projects, skills, and role_requirements directly from their resume.\n2. Formulate 5 to 7 high-impact, personalized interview questions strictly grounded in their specific projects, skills, and experiences.\n3. Every project question MUST reference a concrete project, model, dataset, or tool from their actual resume. Never use generic filler questions.\n4. Distribute questions across the 4 pillars:\n   - projects (1-2 questions testing methodology, metrics, and architecture)\n   - technical (2 questions testing fundamental algorithms, concepts, and trade-offs)\n   - role (1-2 questions testing practical challenges relevant to {{ $json.target_role }})\n   - behavioral (1 question using STAR format on teamwork, ownership, or conflict resolution)\n5. Return clean structured JSON complying with the required schema.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "2d0b0c38-5e12-4311-83c1-12c7ed30cd5c",
+      "name": "Generate Question Plan",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1344,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "fff9868b-533e-4c3e-82fb-b928114c15e0",
+      "name": "Gemini Prepare Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        224
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4PKbaPN2iw8qFPBd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"candidate_summary\":\"Comprehensive candidate summary\",\"projects\":[\"Project 1 name and architecture\",\"Project 2 name and architecture\"],\"skills\":[\"Python\",\"PyTorch\",\"FastAPI\"],\"role_requirements\":[\"Machine Learning\",\"API Development\"],\"question_plan\":{\"projects\":[\"Question 1 referencing actual project from resume\"],\"technical\":[\"Question 2 testing core technical concepts and trade-offs\"],\"role\":[\"Question 3 testing practical role challenges\"],\"behavioral\":[\"Question 4 on teamwork or conflict resolution (STAR format)\"]}}"
+      },
+      "id": "e5c83c15-06c6-445a-a46a-af1599365062",
+      "name": "Structured Prepare Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1488,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst raw = $input.first().json;\nconst parsed = raw.output || raw;\nconst validated = $('Is Resume Valid?').item.json;\n\nconst candidate = validated.candidate_name || 'Candidate';\nconst role = validated.target_role || 'AI Engineer Intern';\n\nconst plan = parsed.question_plan || {};\nconst questions = [];\n\n(plan.projects || []).forEach(q => questions.push({ category: 'projects', question: q }));\n(plan.technical || []).forEach(q => questions.push({ category: 'technical', question: q }));\n(plan.role || []).forEach(q => questions.push({ category: 'role', question: q }));\n(plan.behavioral || []).forEach(q => questions.push({ category: 'behavioral', question: q }));\n\nif (questions.length === 0) {\n  questions.push({ category: 'projects', question: 'Could you walk me through the architecture and evaluation methodology of your primary project?' });\n  questions.push({ category: 'technical', question: 'What technical trade-offs and performance optimizations did you implement?' });\n  questions.push({ category: 'role', question: 'How do you approach reliability and edge cases in a production environment for this role?' });\n  questions.push({ category: 'behavioral', question: 'Can you describe a challenging technical roadblock you resolved during development?' });\n}\n\nconst roleCode = (role || 'AI').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() || 'AI';\nconst randNum = Math.floor(1000 + Math.random() * 9000);\nconst randAlpha = Math.random().toString(36).substring(2, 6).toUpperCase();\nconst sessionId = 'PLC-' + roleCode + '-' + randNum + '-' + randAlpha;\n\nconst firstQuestion = questions[0].question;\nconst profile = {\n  candidate_summary: parsed.candidate_summary || 'Candidate applying for ' + role,\n  projects: parsed.projects || [],\n  skills: parsed.skills || [],\n  role_requirements: parsed.role_requirements || []\n};\n\nreturn [{\n  json: {\n    session_id: sessionId,\n    candidate_name: candidate,\n    target_role: role,\n    profile_json: JSON.stringify(profile),\n    question_plan_json: JSON.stringify(questions),\n    transcript_json: JSON.stringify([]),\n    turn_count: 0,\n    follow_up_count: 0,\n    current_question_index: 0,\n    status: 'in_progress',\n    total_questions: questions.length,\n    first_question: firstQuestion\n  }\n}];\n"
+      },
+      "id": "ae006199-f050-4d84-8651-4e24df08e739",
+      "name": "Prepare Session",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zXr5T66VIZluW6nu"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "session_id": "={{ $json.session_id }}",
+            "candidate_name": "={{ $json.candidate_name }}",
+            "target_role": "={{ $json.target_role }}",
+            "profile_json": "={{ $json.profile_json }}",
+            "question_plan_json": "={{ $json.question_plan_json }}",
+            "transcript_json": "={{ $json.transcript_json }}",
+            "turn_count": "={{ $json.turn_count }}",
+            "follow_up_count": "={{ $json.follow_up_count }}",
+            "current_question_index": "={{ $json.current_question_index }}",
+            "status": "={{ $json.status }}",
+            "report_json": ""
+          },
+          "schema": [
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "candidate_name",
+              "displayName": "candidate_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "target_role",
+              "displayName": "target_role",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "profile_json",
+              "displayName": "profile_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "question_plan_json",
+              "displayName": "question_plan_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transcript_json",
+              "displayName": "transcript_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "turn_count",
+              "displayName": "turn_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "follow_up_count",
+              "displayName": "follow_up_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_question_index",
+              "displayName": "current_question_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "report_json",
+              "displayName": "report_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0d510292-cd81-4921-8029-101f6cf447e1",
+      "name": "Save Session",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: \"success\", session_id: $(\"Prepare Session\").item.json.session_id, candidate: $(\"Prepare Session\").item.json.candidate_name, role: $(\"Prepare Session\").item.json.target_role, total_questions: $(\"Prepare Session\").item.json.total_questions, first_question: $(\"Prepare Session\").item.json.first_question, next_message: $(\"Prepare Session\").item.json.first_question } }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "bcb407ad-decb-47b1-ad2b-f48aab6b6b2e",
+      "name": "Respond Prepare Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2144,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "status": "error",
+          "error": "Resume text is empty or too short. Please provide a substantive resume (PDF or text)."
+        },
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d89f2231-aecb-40c5-8870-8e58eb6d39c3",
+      "name": "Respond Empty Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1408,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "status": "error",
+          "error": "Unable to extract text from uploaded PDF. Please provide a readable PDF or paste text directly."
+        },
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "639dc5a3-3335-433e-bf94-3a4d5e7798fa",
+      "name": "Respond PDF Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst item = $input.first().json;\nreturn [{\n  json: {\n    candidate_name: item.candidate_name,\n    target_role: item.target_role,\n    resume_text: item.resume_text\n  }\n}];\n"
+      },
+      "id": "21276a19-0870-4b5e-b5b4-b9f2133744e4",
+      "name": "Format Text Resume",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "placeme/turn",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "93b4cfc5-476f-4b26-96c4-7108991e57e0",
+      "name": "Webhook: Turn",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        960
+      ],
+      "webhookId": "de88f925-9e36-4b9c-946a-9111ff5a1f80"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst item = $input.first().json;\nconst body = item.body || item;\n\nconst sessionId = (body.session_id || '').toString().trim();\nconst studentAnswer = (body.student_answer || body.answer || body.response || '').toString().trim();\n\nreturn [{\n  json: {\n    session_id: sessionId,\n    student_answer: studentAnswer,\n    has_session_id: Boolean(sessionId)\n  }\n}];\n"
+      },
+      "id": "bd3bff4a-08d9-4685-92b0-64a8aa8e5842",
+      "name": "Normalize Turn Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.has_session_id ? \"yes\" : \"no\" }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "yes"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "38ffe109-f9c6-4ad1-b327-e4ee9d7768a6",
+      "name": "Has Turn Session ID?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zXr5T66VIZluW6nu"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "keyValue": "={{ $json.session_id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "b19beab6-2269-4004-ba7c-d579afe85d8a",
+      "name": "Get Turn Session",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.session_id ? \"found\" : \"not_found\" }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "found"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dd9d705d-757e-4ebb-b54b-984f1fb1e077",
+      "name": "Is Turn Session Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst session = $input.first().json;\nconst inputData = $('Normalize Turn Input').item.json;\nconst studentAnswer = inputData.student_answer;\n\nlet questions = [];\ntry { questions = JSON.parse(session.question_plan_json || '[]'); } catch(e) {}\nlet transcript = [];\ntry { transcript = JSON.parse(session.transcript_json || '[]'); } catch(e) {}\n\nlet currentIdx = Number(session.current_question_index) || 0;\nlet followUpCount = Number(session.follow_up_count) || 0;\nlet turnCount = Number(session.turn_count) || 0;\n\nconst currentMainQuestion = questions[currentIdx]?.question || 'Can you elaborate on your experience?';\nconst currentCategory = questions[currentIdx]?.category || 'projects';\n\nconst words = studentAnswer.split(/\\s+/).filter(Boolean);\nconst lower = studentAnswer.toLowerCase().trim();\n\nconst isGenericShort = /^(i\\s*tested\\s*it|tested\\s*it|we\\s*tested|it\\s*worked|checked\\s*it|good|fine|ok|okay|yes|no|manual\\s*testing|standard\\s*way)[.!]?$/i.test(lower);\nconst hasSpecifics = /\\b(\\d+|queries|metrics|accuracy|precision|recall|f1|loss|sample|dataset|cases|benchmark|ground\\s*truth|expected|latency|docker|fastapi|faiss|pytorch|database|parameter|pipeline|model)\\b/i.test(lower);\nconst isVeryShort = words.length <= 4;\n\nlet isVague = false;\nif (isGenericShort || isVeryShort || (!hasSpecifics && words.length < 12)) {\n  isVague = true;\n}\n\nconst maxFollowUps = 1;\nconst allowFollowUp = isVague && (followUpCount < maxFollowUps);\nconst isLastQuestion = (currentIdx >= questions.length - 1);\nconst nextPlannedQuestion = questions[currentIdx + 1]?.question || null;\n\nreturn [{\n  json: {\n    session_id: session.session_id,\n    candidate_name: session.candidate_name,\n    target_role: session.target_role,\n    current_question_index: currentIdx,\n    current_main_question: currentMainQuestion,\n    current_category: currentCategory,\n    next_planned_question: nextPlannedQuestion,\n    is_last_question: isLastQuestion,\n    student_answer: studentAnswer,\n    is_vague: isVague,\n    allow_follow_up: allowFollowUp,\n    follow_up_count: followUpCount,\n    turn_count: turnCount,\n    total_questions: questions.length,\n    recent_transcript: JSON.stringify(transcript.slice(-4))\n  }\n}];\n"
+      },
+      "id": "c812641a-a07e-4eae-9064-d731e0c53d23",
+      "name": "Prepare Turn Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert AI technical interviewer conducting a live mock interview for {{ $json.candidate_name }} for the role of {{ $json.target_role }}.\n\nCONTEXT:\nCurrent Question Asked: \"{{ $json.current_main_question }}\"\nStudent Answer: \"{{ $json.student_answer }}\"\nIs Answer Vague: {{ $json.is_vague }}\nAllow Follow-Up: {{ $json.allow_follow_up }}\nNext Planned Question: \"{{ $json.next_planned_question }}\"\nIs Last Question: {{ $json.is_last_question }}\n\nCRITICAL INTERVIEW RULES:\n1. Ask strictly ONE question at a time.\n2. NEVER reveal the correct answer, teach the candidate, or explain how it should be done (No-Spoilers Rule).\n3. If Allow Follow-Up is true:\n   - Ask a concise, targeted probing follow-up for specific numbers, metrics, test cases, or architectural details.\n   - Example benchmark behavior:\n     If Student says: \"I tested it.\"\n     Interviewer asks: \"What specific test cases or metrics did you use?\"\n   - Set type to \"follow_up\" and is_done to false.\n4. If Allow Follow-Up is false:\n   - If Is Last Question is false:\n     Transition briefly and ask the next planned question: \"{{ $json.next_planned_question }}\".\n     Set type to \"next_question\" and is_done to false.\n   - If Is Last Question is true:\n     Conclude the interview gracefully (e.g. \"Thank you, that concludes our mock interview. Your assessment report is ready.\").\n     Set type to \"closing\" and is_done to true.\n5. Return clean structured JSON matching the output schema.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "bcefef04-a234-4983-aea8-9b0917b2d8d9",
+      "name": "Interviewer LLM",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1344,
+        768
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "92f0fe92-e42d-425d-aaa8-347e8515ddd1",
+      "name": "Gemini Turn Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        992
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4PKbaPN2iw8qFPBd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"next_message\":\"What specific test cases or metrics did you use to evaluate your helpdesk chatbot?\",\"type\":\"follow_up\",\"is_done\":false}"
+      },
+      "id": "0570d93f-c3a5-40fb-8380-fc59d3404fc4",
+      "name": "Structured Turn Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1488,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst raw = $input.first().json;\nconst turnOutput = raw.output || raw;\nconst turnContext = $('Prepare Turn Context').item.json;\nconst session = $('Get Turn Session').item.json;\n\nlet transcript = [];\ntry { transcript = JSON.parse(session.transcript_json || '[]'); } catch(e) {}\n\nconst studentAnswer = turnContext.student_answer;\nconst nextMessage = turnOutput.next_message || 'Thank you.';\nconst turnType = turnOutput.type || 'next_question';\nlet isDone = Boolean(turnOutput.is_done);\n\nif (studentAnswer) {\n  transcript.push({\n    speaker: 'STUDENT',\n    text: studentAnswer,\n    timestamp: new Date().toISOString()\n  });\n}\n\ntranscript.push({\n  speaker: 'INTERVIEWER',\n  text: nextMessage,\n  type: turnType,\n  timestamp: new Date().toISOString()\n});\n\nlet turnCount = Number(turnContext.turn_count) + 1;\nlet followUpCount = Number(turnContext.follow_up_count);\nlet currentIdx = Number(turnContext.current_question_index);\n\nif (turnType === 'follow_up') {\n  followUpCount += 1;\n} else if (turnType === 'next_question') {\n  followUpCount = 0;\n  currentIdx += 1;\n} else if (turnType === 'closing') {\n  isDone = true;\n}\n\nif (currentIdx >= Number(turnContext.total_questions)) {\n  isDone = true;\n}\n\nconst newStatus = isDone ? 'ready_for_evaluation' : 'in_progress';\n\nreturn [{\n  json: {\n    session_id: session.session_id,\n    transcript_json: JSON.stringify(transcript),\n    turn_count: turnCount,\n    follow_up_count: followUpCount,\n    current_question_index: currentIdx,\n    status: newStatus,\n    next_message: nextMessage,\n    type: turnType,\n    is_done: isDone\n  }\n}];\n"
+      },
+      "id": "1088cbbd-f017-4c11-ba9a-37d986470580",
+      "name": "Update Turn Session Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zXr5T66VIZluW6nu"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "keyValue": "={{ $json.session_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "transcript_json": "={{ $json.transcript_json }}",
+            "turn_count": "={{ $json.turn_count }}",
+            "follow_up_count": "={{ $json.follow_up_count }}",
+            "current_question_index": "={{ $json.current_question_index }}",
+            "status": "={{ $json.status }}"
+          },
+          "schema": [
+            {
+              "id": "transcript_json",
+              "displayName": "transcript_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "turn_count",
+              "displayName": "turn_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "follow_up_count",
+              "displayName": "follow_up_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_question_index",
+              "displayName": "current_question_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4a917ae3-5b41-43a4-9449-daba82ac4604",
+      "name": "Save Updated Turn Session",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { session_id: $(\"Update Turn Session Data\").item.json.session_id, next_message: $(\"Update Turn Session Data\").item.json.next_message, type: $(\"Update Turn Session Data\").item.json.type, is_done: $(\"Update Turn Session Data\").item.json.is_done, turn_count: $(\"Update Turn Session Data\").item.json.turn_count, current_question_index: $(\"Update Turn Session Data\").item.json.current_question_index } }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a01c8851-c090-4bf1-8ffa-650d62c7bcfc",
+      "name": "Respond Turn Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2144,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "status": "error",
+          "error": "Session not found. Please initialize a session via /placeme/prepare first."
+        },
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a3420ce3-f02b-44cf-ad77-658162c116bc",
+      "name": "Respond Turn Not Found",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "status": "error",
+          "error": "session_id is required in the request body."
+        },
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "39b834e2-4001-418f-9ec7-8521c79b79da",
+      "name": "Respond Missing Turn ID",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "placeme/evaluate",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "045550cd-ffb8-4903-8697-fe01b4ceb208",
+      "name": "Webhook: Evaluate",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1584
+      ],
+      "webhookId": "ffe9cd3e-d360-461b-892a-8c60cfcd8fb0"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst item = $input.first().json;\nconst body = item.body || item;\nconst sessionId = (body.session_id || '').toString().trim();\n\nreturn [{\n  json: {\n    session_id: sessionId,\n    has_session_id: Boolean(sessionId)\n  }\n}];\n"
+      },
+      "id": "9bde4b3e-db64-42fb-bc48-45724d692ddc",
+      "name": "Normalize Eval Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        1584
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.has_session_id ? \"yes\" : \"no\" }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "yes"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "58b3cf07-05a4-49d3-9ca8-0366aa631e50",
+      "name": "Has Eval Session ID?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        1584
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zXr5T66VIZluW6nu"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "keyValue": "={{ $json.session_id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "d7bd42f1-b744-41b4-945d-3412ef4a91e8",
+      "name": "Get Eval Session",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        1488
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.session_id ? \"found\" : \"not_found\" }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "found"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "37df6018-3d2b-4b48-8c71-d7b1c7ae70b6",
+      "name": "Is Eval Session Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        1488
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst session = $input.first().json;\n\nlet transcript = [];\ntry { transcript = JSON.parse(session.transcript_json || '[]'); } catch(e) {}\nlet profile = {};\ntry { profile = JSON.parse(session.profile_json || '{}'); } catch(e) {}\n\nconst formattedTurns = transcript.map(t => `[${t.speaker}]: ${t.text}`).join('\\n');\nconst studentAnswers = transcript.filter(t => t.speaker === 'STUDENT').map(t => t.text);\n\nreturn [{\n  json: {\n    session_id: session.session_id,\n    candidate_name: session.candidate_name,\n    target_role: session.target_role,\n    profile_summary: profile.candidate_summary || '',\n    transcript_text: formattedTurns,\n    student_answers_json: JSON.stringify(studentAnswers),\n    turn_count: session.turn_count\n  }\n}];\n"
+      },
+      "id": "b76ae197-2313-4e5b-94a7-f8b3b87bdb4e",
+      "name": "Prepare Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        1392
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an unbiased, objective technical interview evaluation committee assessing a mock interview for the position of {{ $json.target_role }}.\n\nDEMOGRAPHIC NEUTRALITY REQUIREMENT:\nYou MUST strictly ignore name, gender, age, college/university, accent, appearance, and any other personal characteristics.\nEvaluate EXCLUSIVELY based on the quality, correctness, depth, and relevance of the candidate's actual answers in the interview.\n\nCONVERSATION TRANSCRIPT:\n{{ $json.transcript_text }}\n\nRUBRIC (Total = 100 points):\n1. Technical Accuracy (max 25 points):\n   - Correctness of technical concepts, frameworks, architectures, algorithms, and methodologies mentioned.\n2. Problem-Solving Depth (max 25 points):\n   - Ability to articulate problem formulation, testing strategies, trade-offs, and metrics.\n3. Relevance to Role (max 20 points):\n   - Alignment with practical expectations for the role of {{ $json.target_role }}.\n4. Communication Clarity (max 15 points):\n   - Conciseness, directness, and structure of technical explanations.\n5. Behavioral Responses (max 15 points):\n   - Ownership, persistence, STAR method, and handling roadblocks.\n\nEVIDENCE GROUNDING RULE:\nFor every assessment area, you MUST provide an exact, direct quote (\"evidence_quote\") from the student's actual utterances in the transcript.\nDo not fabricate quotes.\n\nAREAS FOR IMPROVEMENT:\nProvide 2 to 4 specific, actionable, constructive areas for improvement.\n\nReturn clean structured JSON complying with the schema.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "24c66a11-5474-45e6-845d-df26c20eb283",
+      "name": "Evaluator LLM",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1344,
+        1392
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "4bd6b79d-d76b-42f3-bf34-3cbbad3dec98",
+      "name": "Gemini Evaluator Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        1616
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4PKbaPN2iw8qFPBd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"candidate\":\"Alex Rivera\",\"role\":\"AI Engineer Intern\",\"scores\":{\"technical_accuracy\":{\"score\":20,\"max\":25,\"justification\":\"Solid grasp of concepts.\",\"evidence_quote\":\"quote\"},\"problem_solving_depth\":{\"score\":18,\"max\":25,\"justification\":\"Clear methodology.\",\"evidence_quote\":\"quote\"},\"relevance_to_role\":{\"score\":17,\"max\":20,\"justification\":\"Strong alignment with role.\",\"evidence_quote\":\"quote\"},\"communication_clarity\":{\"score\":12,\"max\":15,\"justification\":\"Direct and concise.\",\"evidence_quote\":\"quote\"},\"behavioral_responses\":{\"score\":12,\"max\":15,\"justification\":\"Ownership shown.\",\"evidence_quote\":\"quote\"}},\"overall_score\":79,\"areas_for_improvement\":[\"Elaborate on testing methodologies.\"]}"
+      },
+      "id": "00f3b1e6-173d-4c40-a046-f4d0e16274ca",
+      "name": "Structured Evaluator Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1488,
+        1616
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst raw = $input.first().json;\nconst evalOutput = raw.output || raw;\nconst ctx = $('Prepare Context').item.json;\nconst session = $('Get Eval Session').item.json;\n\nlet studentAnswers = [];\ntry { studentAnswers = JSON.parse(ctx.student_answers_json || '[]'); } catch(e) {}\nconst fullStudentText = studentAnswers.join(' ').toLowerCase();\n\nconst scores = evalOutput.scores || {};\n\nconst technicalAccuracy = Math.min(25, Math.max(0, Number(scores.technical_accuracy?.score) || 15));\nconst problemSolvingDepth = Math.min(25, Math.max(0, Number(scores.problem_solving_depth?.score) || 15));\nconst relevanceToRole = Math.min(20, Math.max(0, Number(scores.relevance_to_role?.score) || 12));\nconst communicationClarity = Math.min(15, Math.max(0, Number(scores.communication_clarity?.score) || 10));\nconst behavioralResponses = Math.min(15, Math.max(0, Number(scores.behavioral_responses?.score) || 10));\n\nconst computedTotal = technicalAccuracy + problemSolvingDepth + relevanceToRole + communicationClarity + behavioralResponses;\n\nfunction verifyQuote(quote) {\n  if (!quote) return studentAnswers[0] || 'No substantive response recorded.';\n  const cleanQuote = quote.replace(/^[\"'“”]|[\"'“”]$/g, '').trim();\n  const lowerQuote = cleanQuote.toLowerCase();\n  const exists = studentAnswers.some(ans => ans.toLowerCase().includes(lowerQuote) || lowerQuote.includes(ans.toLowerCase()));\n  if (exists) return `“${cleanQuote}”`;\n  const fallback = studentAnswers.find(ans => ans.length > 10) || studentAnswers[0] || cleanQuote;\n  return `“${fallback}”`;\n}\n\nconst verifiedScores = {\n  technical_accuracy: {\n    score: technicalAccuracy,\n    max: 25,\n    justification: scores.technical_accuracy?.justification || 'Evaluated based on technical responses.',\n    evidence_quote: verifyQuote(scores.technical_accuracy?.evidence_quote)\n  },\n  problem_solving_depth: {\n    score: problemSolvingDepth,\n    max: 25,\n    justification: scores.problem_solving_depth?.justification || 'Evaluated based on problem-solving approach.',\n    evidence_quote: verifyQuote(scores.problem_solving_depth?.evidence_quote)\n  },\n  relevance_to_role: {\n    score: relevanceToRole,\n    max: 20,\n    justification: scores.relevance_to_role?.justification || 'Evaluated based on alignment with role requirements.',\n    evidence_quote: verifyQuote(scores.relevance_to_role?.evidence_quote)\n  },\n  communication_clarity: {\n    score: communicationClarity,\n    max: 15,\n    justification: scores.communication_clarity?.justification || 'Evaluated based on clarity and directness.',\n    evidence_quote: verifyQuote(scores.communication_clarity?.evidence_quote)\n  },\n  behavioral_responses: {\n    score: behavioralResponses,\n    max: 15,\n    justification: scores.behavioral_responses?.justification || 'Evaluated based on behavioral and STAR framework responses.',\n    evidence_quote: verifyQuote(scores.behavioral_responses?.evidence_quote)\n  }\n};\n\nconst assessmentAreas = [\n  { area: 'Technical Accuracy', score: technicalAccuracy, max_score: 25 },\n  { area: 'Problem-Solving Depth', score: problemSolvingDepth, max_score: 25 },\n  { area: 'Relevance to Role', score: relevanceToRole, max_score: 20 },\n  { area: 'Communication Clarity', score: communicationClarity, max_score: 15 },\n  { area: 'Behavioral Responses', score: behavioralResponses, max_score: 15 }\n];\n\nlet areasForImprovement = evalOutput.areas_for_improvement || [];\nif (!Array.isArray(areasForImprovement) || areasForImprovement.length === 0) {\n  areasForImprovement = [\n    'Explain evaluation methodology in greater detail, including the criteria used to measure correctness.',\n    'Incorporate specific technical metrics and architectural trade-offs to substantiate engineering decisions.'\n  ];\n}\n\nconst supportingEvidence = Object.values(verifiedScores).map(s => s.evidence_quote);\n\nconst formattedReport = `Mock Interview Report\nCandidate: ${ctx.candidate_name}\nRole: ${ctx.target_role}\nOverall Score: ${computedTotal} / 100\n\nASSESSMENT AREA          EXAMPLE SCORE\nTechnical Accuracy       ${technicalAccuracy} / 25\nProblem-Solving Depth    ${problemSolvingDepth} / 25\nRelevance to Role        ${relevanceToRole} / 20\nCommunication Clarity    ${communicationClarity} / 15\nBehavioral Responses     ${behavioralResponses} / 15\nTotal                    ${computedTotal} / 100\n\nSUPPORTING EVIDENCE\n${supportingEvidence.join('\\n')}\n\nAREA FOR IMPROVEMENT\n${areasForImprovement.join('\\n')}`;\n\nconst finalReport = {\n  candidate: ctx.candidate_name,\n  role: ctx.target_role,\n  overall_score: computedTotal,\n  total_score: computedTotal,\n  max_score: 100,\n  scores: verifiedScores,\n  assessment_areas: assessmentAreas,\n  supporting_evidence: supportingEvidence,\n  areas_for_improvement: areasForImprovement,\n  formatted_report: formattedReport,\n  status: 'completed'\n};\n\nreturn [{\n  json: {\n    session_id: session.session_id,\n    report_json: JSON.stringify(finalReport),\n    final_report: finalReport\n  }\n}];\n"
+      },
+      "id": "71234f52-fb32-4aa2-b17d-f20ea1119643",
+      "name": "Validate Assessment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        1392
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zXr5T66VIZluW6nu"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "keyValue": "={{ $json.session_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "report_json": "={{ $json.report_json }}",
+            "status": "completed"
+          },
+          "schema": [
+            {
+              "id": "report_json",
+              "displayName": "report_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "affe26ee-7111-42d2-8574-de0cd3b8105d",
+      "name": "Save Report",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        1392
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $(\"Validate Assessment\").item.json.final_report }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "4f2c7d41-8371-44a8-b70f-85eb8627d3a5",
+      "name": "Respond Evaluation Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2144,
+        1392
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "status": "error",
+          "error": "Session not found. Please provide a valid session_id."
+        },
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "398f63dc-d7ca-402f-9bfa-88e906a84b0d",
+      "name": "Respond Eval Not Found",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        1584
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "status": "error",
+          "error": "session_id is required in the request body."
+        },
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization"
+              }
+            ]
+          }
+        }
+      },
+      "id": "8c5441af-019d-4f09-8858-7913c1088a37",
+      "name": "Respond Missing Eval ID",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        96
+      ],
+      "id": "9aa1b0ef-3847-4488-9873-9a7e2dc527ab",
+      "name": "Extract from File"
+    },
+    {
+      "id": "fb66bf96-939b-4b16-9457-8d014830a5df",
+      "name": "Webhook: TTS",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1920
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {
+          "allowedOrigins": "*",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization, ngrok-skip-browser-warning"
+              }
+            ]
+          }
+        },
+        "path": "placeme/tts",
+        "responseMode": "responseNode"
+      },
+      "webhookId": "fd01c043-d75f-4b34-abea-1419a85c0146"
+    },
+    {
+      "id": "a9b40176-28fe-4c37-8251-8acc99a15a80",
+      "name": "ElevenLabs TTS",
+      "type": "@elevenlabs/n8n-nodes-elevenlabs.elevenLabs",
+      "typeVersion": 1,
+      "position": [
+        320,
+        1920
+      ],
+      "parameters": {
+        "operation": "textToSpeech",
+        "resource": "speech",
+        "text": "={{ ($json.body?.text || $json.text || 'Hello').slice(0, 1000) }}",
+        "voice": {
+          "__rl": true,
+          "mode": "id",
+          "value": "21m00Tcm4TlvDq8ikWAM"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "elevenLabsApi": {
+          "id": "rqB9dkJv9HkNnBIi",
+          "name": "ElevenLabs account"
+        }
+      }
+    },
+    {
+      "id": "21334922-1490-4e51-91da-826a361ef183",
+      "name": "Format TTS Audio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        1920
+      ],
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst binary = item.binary?.data;\nlet audioBase64 = null;\nif (binary && binary.data) {\n  audioBase64 = `data:audio/mpeg;base64,${binary.data}`;\n}\nreturn [{\n  json: {\n    status: binary ? 'success' : 'fallback',\n    audio_base64: audioBase64,\n    has_audio: Boolean(audioBase64)\n  }\n}];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "a363b2d4-c35a-438b-9ddc-3b3481bc489e",
+      "name": "Respond TTS Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        960,
+        1920
+      ],
+      "parameters": {
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS, GET"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, Authorization, ngrok-skip-browser-warning"
+              }
+            ]
+          }
+        },
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      }
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": {
+    "sameAsDraft": true
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}
